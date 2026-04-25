@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+  <meta http-equiv="Pragma" content="no-cache"/>
+  <meta http-equiv="Expires" content="0"/>
+  <title>IndustrialCAD 3D — Industrial Parts Designer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ═══ TOP HEADER ═══ -->
+  <header id="app-header">
+    <div class="logo">
+      <span class="logo-icon">⚙</span>
+      <span class="logo-text">IndustrialCAD <span class="logo-accent">3D</span></span>
+    </div>
+    <div class="header-tools">
+      <button class="hdr-btn" id="btn-new"     title="New Scene">🗋 New</button>
+      <button class="hdr-btn" id="btn-save"    title="Save Scene (.json)">💾 Save</button>
+      <button class="hdr-btn" id="btn-load"    title="Load Scene (.json)">📂 Load</button>
+      <button class="hdr-btn" id="btn-export"  title="Export as GLTF">⬇ Export GLTF</button>
+      <button class="hdr-btn accent" id="btn-import-url" title="Import 3D model from URL">🌐 Import URL</button>
+    </div>
+    <div class="header-right">
+      <span class="info-chip" id="part-count">Parts: 0</span>
+      <button class="hdr-btn dim" id="btn-help">? Help</button>
+    </div>
+  </header>
+
+  <!-- ═══ MAIN LAYOUT ═══ -->
+  <div id="app-body">
+
+    <!-- ═══ LEFT PANEL — Part Library ═══ -->
+    <aside id="panel-left">
+      <div class="panel-title">🔩 Part Library</div>
+
+      <div class="search-wrap">
+        <input type="text" id="part-search" placeholder="Search parts…" />
+      </div>
+
+      <div class="lib-category" data-cat="fasteners">
+        <div class="cat-header" onclick="toggleCat(this)">
+          <span>🔩 Fasteners</span><span class="arrow">▾</span>
+        </div>
+        <div class="cat-body">
+          <div class="part-item" data-type="bolt"       data-label="Hex Bolt M12">🔩 Hex Bolt M12</div>
+          <div class="part-item" data-type="nut"        data-label="Hex Nut M12" >⬡ Hex Nut M12</div>
+          <div class="part-item" data-type="washer"     data-label="Flat Washer" >○ Flat Washer</div>
+          <div class="part-item" data-type="screw"      data-label="Cap Screw M8">↓ Cap Screw M8</div>
+        </div>
+      </div>
+
+      <div class="lib-category" data-cat="gears">
+        <div class="cat-header" onclick="toggleCat(this)">
+          <span>⚙ Gears</span><span class="arrow">▾</span>
+        </div>
+        <div class="cat-body">
+          <div class="part-item" data-type="spur-gear"   data-label="Spur Gear">⚙ Spur Gear</div>
+          <div class="part-item" data-type="bevel-gear"  data-label="Bevel Gear">⚙ Bevel Gear</div>
+          <div class="part-item" data-type="worm-gear"   data-label="Worm Gear" >⚙ Worm Gear</div>
+          <div class="part-item" data-type="rack"        data-label="Rack Gear" >≡ Rack Gear</div>
+        </div>
+      </div>
+
+      <div class="lib-category" data-cat="motors">
+        <div class="cat-header" onclick="toggleCat(this)">
+          <span>⚡ Motors & Drives</span><span class="arrow">▾</span>
+        </div>
+        <div class="cat-body">
+          <div class="part-item" data-type="motor-ac"   data-label="AC Motor">⚡ AC Motor</div>
+          <div class="part-item" data-type="motor-dc"   data-label="DC Motor">⚡ DC Motor</div>
+          <div class="part-item" data-type="stepper"    data-label="Stepper Motor">⚡ Stepper Motor</div>
+          <div class="part-item" data-type="servo"      data-label="Servo Motor">⚡ Servo Motor</div>
+        </div>
+      </div>
+
+      <div class="lib-category" data-cat="mechanical">
+        <div class="cat-header" onclick="toggleCat(this)">
+          <span>🔧 Mechanical</span><span class="arrow">▾</span>
+        </div>
+        <div class="cat-body">
+          <div class="part-item" data-type="bearing"    data-label="Ball Bearing">○ Ball Bearing</div>
+          <div class="part-item" data-type="shaft"      data-label="Drive Shaft" >| Drive Shaft</div>
+          <div class="part-item" data-type="pulley"     data-label="V-Pulley"    >○ V-Pulley</div>
+          <div class="part-item" data-type="coupling"   data-label="Shaft Coupling">⊕ Shaft Coupling</div>
+          <div class="part-item" data-type="spring"     data-label="Coil Spring" >⌇ Coil Spring</div>
+          <div class="part-item" data-type="piston"     data-label="Piston"      >▭ Piston</div>
+        </div>
+      </div>
+
+      <div class="lib-category" data-cat="electrical">
+        <div class="cat-header" onclick="toggleCat(this)">
+          <span>🔌 Electrical</span><span class="arrow">▾</span>
+        </div>
+        <div class="cat-body">
+          <div class="part-item" data-type="wire-bundle"  data-label="Wire Bundle" >〰 Wire Bundle</div>
+          <div class="part-item" data-type="conduit"      data-label="Conduit Pipe">▭ Conduit Pipe</div>
+          <div class="part-item" data-type="junction-box" data-label="Junction Box">▢ Junction Box</div>
+          <div class="part-item" data-type="transformer"  data-label="Transformer" >⚡ Transformer</div>
+          <div class="part-item" data-type="capacitor"    data-label="Capacitor"   >⊣ Capacitor</div>
+        </div>
+      </div>
+
+      <div class="lib-category" data-cat="structures">
+        <div class="cat-header" onclick="toggleCat(this)">
+          <span>🏗 Structures</span><span class="arrow">▾</span>
+        </div>
+        <div class="cat-body">
+          <div class="part-item" data-type="i-beam"     data-label="I-Beam"      >I I-Beam</div>
+          <div class="part-item" data-type="l-bracket"  data-label="L-Bracket"   >L L-Bracket</div>
+          <div class="part-item" data-type="plate"      data-label="Steel Plate" >▭ Steel Plate</div>
+          <div class="part-item" data-type="pipe"       data-label="Pipe"        >○ Pipe</div>
+          <div class="part-item" data-type="channel"    data-label="C-Channel"   >C C-Channel</div>
+        </div>
+      </div>
+
+      <div class="left-footer">
+        <button class="lib-btn" id="btn-upload-model">📁 Upload 3D File</button>
+        <input type="file" id="file-input" accept=".gltf,.glb,.obj,.stl" style="display:none"/>
+      </div>
+    </aside>
+
+    <!-- ═══ CENTER — 3D Viewport ═══ -->
+    <main id="viewport-wrap">
+      <div id="viewport-toolbar">
+        <div class="tool-group">
+          <button class="tool-btn active" id="tool-select"    title="Select (Q)">✥ Select</button>
+          <button class="tool-btn"        id="tool-move"      title="Move (W)"  >↔ Move</button>
+          <button class="tool-btn"        id="tool-rotate"    title="Rotate (E)">↻ Rotate</button>
+          <button class="tool-btn"        id="tool-scale"     title="Scale (R)" >⤢ Scale</button>
+        </div>
+        <div class="tool-group">
+          <button class="tool-btn"  id="tool-duplicate" title="Duplicate selected">⧉ Duplicate</button>
+          <button class="tool-btn"  id="tool-combine" title="Combine selected parts (Ctrl+G)">⛓ Combine</button>
+          <button class="tool-btn"  id="tool-separate" title="Separate selected assembly (Ctrl+Shift+G)">⛓ Separate</button>
+          <button class="tool-btn danger" id="tool-delete" title="Delete selected (Del)">🗑 Delete</button>
+        </div>
+        <div class="tool-group">
+          <button class="tool-btn" id="view-front"  title="Front View">Front</button>
+          <button class="tool-btn" id="view-top"    title="Top View"  >Top</button>
+          <button class="tool-btn" id="view-side"   title="Side View" >Side</button>
+          <button class="tool-btn" id="view-persp"  title="Perspective">Persp</button>
+        </div>
+        <div class="tool-group">
+          <button class="tool-btn" id="toggle-grid"  title="Toggle Grid">⊞ Grid</button>
+          <button class="tool-btn" id="toggle-axes"  title="Toggle Axes">⊕ Axes</button>
+          <button class="tool-btn" id="toggle-wire"  title="Toggle Wireframe">▦ Wire</button>
+        </div>
+      </div>
+
+      <div id="viewport"></div>
+
+      <!-- overlay hints -->
+      <div id="viewport-hint">
+        Left-click: Select &nbsp;|&nbsp; Right-drag: Orbit &nbsp;|&nbsp;
+        Middle-drag: Pan &nbsp;|&nbsp; Scroll: Zoom &nbsp;|&nbsp;
+        Double-click part in library to add
+      </div>
+
+      <!-- transform gizmo overlay info -->
+      <div id="gizmo-info" class="hidden"></div>
+    </main>
+
+    <!-- ═══ RIGHT PANEL — Properties ═══ -->
+    <aside id="panel-right">
+      <div class="panel-title">📋 Properties</div>
+
+      <div id="no-selection" class="empty-msg">
+        <div class="empty-icon">🔩</div>
+        <p>Select a part in the viewport<br/>or add one from the library</p>
+      </div>
+
+      <div id="props-content" class="hidden">
+
+        <div class="prop-section">
+          <div class="prop-section-title">Identity</div>
+          <div class="prop-row">
+            <label>Name</label>
+            <input type="text" id="prop-name" class="prop-input" />
+          </div>
+          <div class="prop-row">
+            <label>Type</label>
+            <span id="prop-type" class="prop-badge"></span>
+          </div>
+          <div class="prop-row">
+            <label>Material</label>
+            <select id="prop-material" class="prop-select">
+              <option value="steel">Steel</option>
+              <option value="aluminium">Aluminium</option>
+              <option value="brass">Brass</option>
+              <option value="cast-iron">Cast Iron</option>
+              <option value="copper">Copper</option>
+              <option value="plastic">Engineering Plastic</option>
+              <option value="rubber">Rubber</option>
+              <option value="carbon-fiber">Carbon Fiber</option>
+            </select>
+          </div>
+          <div class="prop-row">
+            <label>Color</label>
+            <input type="color" id="prop-color" class="prop-color" value="#78a0d0"/>
+          </div>
+        </div>
+
+        <div class="prop-section">
+          <div class="prop-section-title">Dimensions (mm)</div>
+          <div class="prop-row">
+            <label>Width</label>
+            <input type="number" id="prop-w" class="prop-input" min="0.01" step="0.1"/>
+          </div>
+          <div class="prop-row">
+            <label>Height</label>
+            <input type="number" id="prop-h" class="prop-input" min="0.01" step="0.1"/>
+          </div>
+          <div class="prop-row">
+            <label>Depth</label>
+            <input type="number" id="prop-d" class="prop-input" min="0.01" step="0.1"/>
+          </div>
+        </div>
+
+        <div class="prop-section">
+          <div class="prop-section-title">Position (mm)</div>
+          <div class="prop-row">
+            <label>X</label>
+            <input type="number" id="prop-x" class="prop-input" step="0.1"/>
+          </div>
+          <div class="prop-row">
+            <label>Y</label>
+            <input type="number" id="prop-y" class="prop-input" step="0.1"/>
+          </div>
+          <div class="prop-row">
+            <label>Z</label>
+            <input type="number" id="prop-z" class="prop-input" step="0.1"/>
+          </div>
+        </div>
+
+        <div class="prop-section">
+          <div class="prop-section-title">Rotation (°)</div>
+          <div class="prop-row">
+            <label>Rx</label>
+            <input type="number" id="prop-rx" class="prop-input" step="1"/>
+          </div>
+          <div class="prop-row">
+            <label>Ry</label>
+            <input type="number" id="prop-ry" class="prop-input" step="1"/>
+          </div>
+          <div class="prop-row">
+            <label>Rz</label>
+            <input type="number" id="prop-rz" class="prop-input" step="1"/>
+          </div>
+        </div>
+
+        <div class="prop-section">
+          <div class="prop-section-title">Specifications</div>
+          <div id="part-specs" class="specs-block"></div>
+        </div>
+
+        <div class="prop-section">
+          <div class="prop-section-title">Notes</div>
+          <textarea id="prop-notes" class="prop-textarea" placeholder="Add engineering notes…"></textarea>
+        </div>
+
+        <div class="prop-actions">
+          <button class="prop-btn accent" id="btn-apply-props">✔ Apply</button>
+          <button class="prop-btn danger" id="btn-delete-part">🗑 Delete</button>
+        </div>
+      </div>
+    </aside>
+
+  </div><!-- end #app-body -->
+
+  <!-- ═══ STATUS BAR ═══ -->
+  <footer id="status-bar">
+    <span id="status-msg">Ready — Add parts from the library or import a 3D model</span>
+    <span id="status-coords">X: 0.00  Y: 0.00  Z: 0.00</span>
+    <span id="status-mode">Mode: Select</span>
+  </footer>
+
+  <!-- ═══ MODALS ═══ -->
+
+  <!-- Import URL Modal -->
+  <div id="modal-url" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-title">🌐 Import 3D Model from URL</div>
+      <p class="modal-desc">Paste a direct link to a <strong>.gltf, .glb, .obj, or .stl</strong> file from any manufacturer website.</p>
+      <input type="url" id="url-input" class="modal-input" placeholder="https://example.com/motor.glb" />
+      <div class="modal-hint">
+        Tip: Many manufacturers (Misumi, McMaster-Carr, SKF, Siemens, etc.) offer free 3D model downloads in STEP/GLTF/OBJ formats on their product pages.
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn accent" id="btn-url-import">⬇ Import</button>
+        <button class="modal-btn" id="btn-url-cancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help Modal -->
+  <div id="modal-help" class="modal hidden">
+    <div class="modal-box wide">
+      <div class="modal-title">? Help — IndustrialCAD 3D</div>
+      <div class="help-grid">
+        <div class="help-col">
+          <h4>🖱 Navigation</h4>
+          <table class="help-table">
+            <tr><td>Right-drag</td><td>Orbit camera</td></tr>
+            <tr><td>Middle-drag</td><td>Pan camera</td></tr>
+            <tr><td>Scroll wheel</td><td>Zoom in/out</td></tr>
+            <tr><td>Left-click</td><td>Select part</td></tr>
+            <tr><td>Esc</td><td>Deselect</td></tr>
+          </table>
+        </div>
+        <div class="help-col">
+          <h4>⌨ Keyboard</h4>
+          <table class="help-table">
+            <tr><td>Q</td><td>Select mode</td></tr>
+            <tr><td>W</td><td>Move mode</td></tr>
+            <tr><td>E</td><td>Rotate mode</td></tr>
+            <tr><td>R</td><td>Scale mode</td></tr>
+            <tr><td>Del</td><td>Delete selected</td></tr>
+            <tr><td>D</td><td>Duplicate</td></tr>
+            <tr><td>F</td><td>Focus on selected</td></tr>
+            <tr><td>Ctrl+G</td><td>Combine selected parts</td></tr>
+            <tr><td>Ctrl+Shift+G</td><td>Separate selected assembly</td></tr>
+            <tr><td>Ctrl+Z</td><td>Undo</td></tr>
+          </table>
+        </div>
+        <div class="help-col">
+          <h4>📥 Importing Models</h4>
+          <ul class="help-list">
+            <li>Use <strong>Upload 3D File</strong> to load local files</li>
+            <li>Supported: <strong>GLTF, GLB, OBJ, STL</strong></li>
+            <li>Use <strong>Import URL</strong> for web links</li>
+            <li>Manufacturer sites: Misumi, McMaster-Carr, Tracparts, GrabCAD</li>
+          </ul>
+          <h4>💾 Saving</h4>
+          <ul class="help-list">
+            <li><strong>Save</strong> — exports scene as JSON</li>
+            <li><strong>Load</strong> — reloads a saved JSON scene</li>
+            <li><strong>Export GLTF</strong> — exports for other software</li>
+          </ul>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn accent" id="btn-help-close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backdrop -->
+  <div id="modal-backdrop" class="hidden"></div>
+
+  <!-- Three.js from CDN (MIT) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.134.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.134.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.134.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.134.0/examples/js/loaders/OBJLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.134.0/examples/js/loaders/STLLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.134.0/examples/js/exporters/GLTFExporter.js"></script>
+
+  <!-- App scripts (v=7 forces browser to bypass cache) -->
+  <script src="js/partSpecs.js?v=7"></script>
+  <script src="js/partBuilder.js?v=7"></script>
+  <script src="js/sceneManager.js?v=7"></script>
+  <script src="js/ui.js?v=7"></script>
+  <script src="js/app.js?v=7"></script>
+</body>
+</html>
